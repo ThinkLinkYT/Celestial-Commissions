@@ -284,6 +284,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   setupDropZone();
   syncDiscordToggle();
+  setupUpdates();
   updateUI();
 });
 
@@ -1408,6 +1409,52 @@ function sendReceiptViaEmail() {
   showToast("Receipt draft opened in your email app");
 }
 
+// ---------- Updates ----------
+let appVersion = '';
+let manualUpdateCheck = false;
+
+async function setupUpdates() {
+  if (!window.api.getAppInfo) return;
+  const info = await window.api.getAppInfo();
+  appVersion = info.version;
+  window.api.onUpdateStatus(renderUpdateState);
+  renderUpdateState(info.update);
+}
+
+function renderUpdateState(s) {
+  const label = document.getElementById('appVersion');
+  const btn = document.getElementById('updateCheck');
+  const box = document.getElementById('updateBox');
+  const v = `v${appVersion}`;
+  box.classList.toggle('hidden', s.state !== 'ready');
+  btn.disabled = ['checking', 'downloading', 'ready', 'dev'].includes(s.state);
+  btn.classList.toggle('hidden', s.state === 'dev' || s.state === 'ready');
+
+  if (s.state === 'dev') label.innerText = `${v} · dev build`;
+  else if (s.state === 'checking') label.innerText = `${v} · checking…`;
+  else if (s.state === 'downloading') label.innerText = `Downloading v${s.version}… ${s.percent || 0}%`;
+  else if (s.state === 'latest') label.innerText = `${v} · up to date`;
+  else if (s.state === 'error') label.innerText = `${v} · couldn't check`;
+  else label.innerText = v;
+
+  if (s.state === 'ready') {
+    document.getElementById('updateTitle').innerText = `Version ${s.version} is ready`;
+    showToast(`Update ${s.version} downloaded. Restart to install it.`);
+  }
+  if (manualUpdateCheck && s.state === 'latest') { showToast("You're on the latest version"); manualUpdateCheck = false; }
+  if (manualUpdateCheck && s.state === 'error') { showToast("Couldn't check for updates (are you online?)", 'error'); manualUpdateCheck = false; }
+  if (s.state === 'downloading' || s.state === 'ready') manualUpdateCheck = false;
+}
+
+function checkForUpdates() {
+  manualUpdateCheck = true;
+  window.api.checkForUpdates();
+}
+
+function installUpdate() {
+  window.api.installUpdate();
+}
+
 // ---------- Banner (important notices that stay until dismissed) ----------
 function showBanner(html) {
   const banner = document.getElementById('banner');
@@ -1731,5 +1778,6 @@ Object.assign(window, {
   triggerFileInput, handleFileSelect, renderSheets,
   updateDateField, updateStatus, setStatusFilter, filterLedgerByStatus, undoDelete,
   renderClients, showClientOrders, emailClient, openBackups, closeBackups, restoreBackup,
-  toggleDiscord, updatePaymentPlan, updateSplitDate, setPlanView
+  toggleDiscord, updatePaymentPlan, updateSplitDate, setPlanView,
+  checkForUpdates, installUpdate
 });

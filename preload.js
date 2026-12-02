@@ -9,5 +9,9 @@ contextBridge.exposeInMainWorld('api', {
   listBackups: () => ipcRenderer.invoke('list-backups'),
   restoreBackup: (name) => ipcRenderer.invoke('restore-backup', name),
   openBackupsFolder: () => ipcRenderer.invoke('open-backups-folder'),
-  setDiscordPresence: (info) => ipcRenderer.send('discord-presence', info)
+  setDiscordPresence: (info) => ipcRenderer.send('discord-presence', info),
+  getAppInfo: () => ipcRenderer.invoke('app-info'),
+  checkForUpdates: () => ipcRenderer.invoke('check-updates'),
+  installUpdate: () => ipcRenderer.send('install-update'),
+  onUpdateStatus: (callback) => ipcRenderer.on('update-status', (event, status) => callback(status))
 });

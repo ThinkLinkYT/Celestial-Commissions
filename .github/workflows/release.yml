@@ -1,0 +1,94 @@
+# Builds the Windows installer and publishes it as a GitHub Release.
+# Installed copies of the app check these releases and update themselves.
+#
+# Run it from GitHub: Actions → Release → Run workflow, then pick how to bump the version:
+#   patch   1.1.0 → 1.1.1   small fixes
+#   minor   1.1.0 → 1.2.0   new features
+#   major   1.1.0 → 2.0.0   big changes
+#   current releases the version already in package.json (no bump)
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump"
+        type: choice
+        options: [patch, minor, major, current]
+        default: patch
+      notes:
+        description: "What changed (optional; shown on the release page). Leave empty to list the commits."
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Bump version
+        if: inputs.bump != 'current'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm version "${{ inputs.bump }}" -m "Release v%s"
+
+      - name: Read version
+        id: version
+        shell: bash
+        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Make sure this version isn't already released
+        shell: bash
+        run: |
+          if gh release view "v${{ steps.version.outputs.value }}" > /dev/null 2>&1; then
+            echo "::error::v${{ steps.version.outputs.value }} is already released. Pick patch, minor or major."
+            exit 1
+          fi
+
+      - name: Push the version and its tag
+        shell: bash
+        run: |
+          TAG="v${{ steps.version.outputs.value }}"
+          git rev-parse "$TAG" > /dev/null 2>&1 || git tag "$TAG"
+          git push origin "HEAD:${{ github.ref_name }}"
+          git push origin "$TAG"
+
+      - name: Build installer and publish release
+        run: npx electron-builder --win --publish always
+
+      - name: Write release notes
+        shell: bash
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          TAG="v${{ steps.version.outputs.value }}"
+          if [ -z "$NOTES" ]; then
+            PREV=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+            if [ -n "$PREV" ]; then
+              NOTES=$(git log --no-merges --pretty='- %s' "$PREV..$TAG" | grep -v '^- Release v' || true)
+            fi
+            [ -z "$NOTES" ] && NOTES="Celestial Commissions $TAG"
+          fi
+          gh release edit "$TAG" --title "Celestial Commissions $TAG" --notes "$NOTES"

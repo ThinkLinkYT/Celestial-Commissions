@@ -157,6 +157,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   flex-direction: column;
   gap: 6px;
   padding: 22px 14px 16px;
+  overflow-y: auto;
   background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
   border-right: 1px solid var(--line);
   backdrop-filter: blur(18px);
@@ -1354,3 +1355,34 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .split-dates .sheet-input { height: 26px; }
 
 .receipt { max-height: calc(100vh - 40px); overflow-y: auto; }
+
+/* ---------- Version & updates ---------- */
+.app-version {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+.app-version button {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.app-version button:hover { text-decoration: underline; }
+.app-version button:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+.update-box {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: linear-gradient(140deg, var(--accent-soft), transparent);
+  border: 1px solid var(--accent-line);
+  animation: fadeUp 0.3s var(--ease);
+}
+.update-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+.update-title i { color: var(--accent); }
+.update-sub { margin: 3px 0 10px; font-size: 11.5px; color: var(--text-3); }

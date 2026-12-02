@@ -138,6 +138,7 @@ app.whenReady().then(() => {
   initDB();
   takeBackup('daily');
   createWindow();
+  setupAutoUpdates();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -325,3 +326,53 @@ ipcMain.on('discord-presence', (event, info) => {
 });
 
 app.on('before-quit', () => discord.disconnect());
+
+// ---------- Auto-updates (installed app only) ----------
+// New versions are published as GitHub Releases by the "Release" workflow.
+// The app checks shortly after starting and every 4 hours, downloads in the
+// background, and installs when the user clicks Restart (or next time they quit).
+let autoUpdater = null;
+let updateState = { state: app.isPackaged ? 'idle' : 'dev' };
+
+function sendUpdateState(next) {
+  updateState = next;
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('update-status', next);
+}
+
+function setupAutoUpdates() {
+  if (!app.isPackaged) return;
+  try {
+    ({ autoUpdater } = require('electron-updater'));
+  } catch (e) {
+    return;
+  }
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('checking-for-update', () => sendUpdateState({ state: 'checking' }));
+  autoUpdater.on('update-available', (info) => sendUpdateState({ state: 'downloading', version: info.version, percent: 0 }));
+  autoUpdater.on('download-progress', (p) => sendUpdateState({ state: 'downloading', version: updateState.version, percent: Math.round(p.percent || 0) }));
+  autoUpdater.on('update-not-available', () => sendUpdateState({ state: 'latest' }));
+  autoUpdater.on('update-downloaded', (info) => sendUpdateState({ state: 'ready', version: info.version }));
+  autoUpdater.on('error', (err) => sendUpdateState({ state: 'error', message: String((err && err.message) || err).split(/\r?\n/)[0] }));
+
+  const check = () => autoUpdater.checkForUpdates().catch(() => { /* reported via the error event */ });
+  setTimeout(check, 5000);
+  setInterval(check, 4 * 60 * 60 * 1000);
+}
+
+ipcMain.handle('app-info', () => ({ version: app.getVersion(), update: updateState }));
+
+ipcMain.handle('check-updates', async () => {
+  if (!autoUpdater) return updateState;
+  if (updateState.state === 'downloading' || updateState.state === 'ready') return updateState;
+  try { await autoUpdater.checkForUpdates(); } catch (e) { /* reported via the error event */ }
+  return updateState;
+});
+
+ipcMain.on('install-update', () => {
+  if (autoUpdater && updateState.state === 'ready') {
+    // Silent install, then reopen the app on the new version
+    setImmediate(() => autoUpdater.quitAndInstall(true, true));
+  }
+});
