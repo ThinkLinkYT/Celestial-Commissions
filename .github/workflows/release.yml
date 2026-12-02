@@ -75,10 +75,12 @@ jobs:
           git push origin "HEAD:${{ github.ref_name }}"
           git push origin "$TAG"
 
-      - name: Build installer and publish release
-        run: npx electron-builder --win --publish always
+      # electron-builder only builds here; uploading with its own publisher can create
+      # duplicate releases, so the release is created in one step below instead.
+      - name: Build installer
+        run: npx electron-builder --win --publish never
 
-      - name: Write release notes
+      - name: Publish release
         shell: bash
         env:
           NOTES: ${{ inputs.notes }}
@@ -91,4 +93,9 @@ jobs:
             fi
             [ -z "$NOTES" ] && NOTES="Celestial Commissions $TAG"
           fi
-          gh release edit "$TAG" --title "Celestial Commissions $TAG" --notes "$NOTES"
+          gh release create "$TAG" \
+            dist/*.exe dist/*.exe.blockmap dist/latest.yml \
+            --title "Celestial Commissions $TAG" \
+            --notes "$NOTES" \
+            --verify-tag \
+            --latest
