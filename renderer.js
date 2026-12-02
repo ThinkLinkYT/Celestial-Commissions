@@ -1421,26 +1421,36 @@ async function setupUpdates() {
   renderUpdateState(info.update);
 }
 
+const UPDATE_VIEW = {
+  idle:        { icon: 'fa-solid fa-circle-check',          sub: () => 'Auto-updates on' },
+  checking:    { icon: 'fa-solid fa-satellite-dish',        sub: () => 'Checking…' },
+  latest:      { icon: 'fa-solid fa-circle-check',          sub: () => "You're up to date" },
+  downloading: { icon: 'fa-solid fa-cloud-arrow-down',      sub: (s) => `Downloading · ${s.percent || 0}%` },
+  ready:       { icon: 'fa-solid fa-gift',                  sub: (s) => `v${s.version} · your data stays` },
+  error:       { icon: 'fa-solid fa-triangle-exclamation',  sub: () => "Couldn't check" },
+  dev:         { icon: 'fa-solid fa-code',                  sub: () => 'Dev build · updates off' }
+};
+
+let lastUpdateState = null;
+
 function renderUpdateState(s) {
-  const label = document.getElementById('appVersion');
+  const view = UPDATE_VIEW[s.state] || UPDATE_VIEW.idle;
+  const card = document.getElementById('updateCard');
+  card.dataset.state = s.state in UPDATE_VIEW ? s.state : 'idle';
+  document.getElementById('ucIcon').className = view.icon;
+  document.getElementById('ucTitle').innerText = s.state === 'ready' ? 'Update ready' : `Celestial v${appVersion}`;
+  document.getElementById('ucSub').innerText = view.sub(s);
+  document.getElementById('ucBar').style.width = `${s.state === 'downloading' ? (s.percent || 0) : 0}%`;
   const btn = document.getElementById('updateCheck');
-  const box = document.getElementById('updateBox');
-  const v = `v${appVersion}`;
-  box.classList.toggle('hidden', s.state !== 'ready');
   btn.disabled = ['checking', 'downloading', 'ready', 'dev'].includes(s.state);
-  btn.classList.toggle('hidden', s.state === 'dev' || s.state === 'ready');
+  btn.title = s.state === 'dev' ? 'Updates only run in the installed app' : 'Check for updates';
 
-  if (s.state === 'dev') label.innerText = `${v} · dev build`;
-  else if (s.state === 'checking') label.innerText = `${v} · checking…`;
-  else if (s.state === 'downloading') label.innerText = `Downloading v${s.version}… ${s.percent || 0}%`;
-  else if (s.state === 'latest') label.innerText = `${v} · up to date`;
-  else if (s.state === 'error') label.innerText = `${v} · couldn't check`;
-  else label.innerText = v;
-
-  if (s.state === 'ready') {
-    document.getElementById('updateTitle').innerText = `Version ${s.version} is ready`;
+  if (s.state === 'ready' && lastUpdateState !== 'ready') {
     showToast(`Update ${s.version} downloaded. Restart to install it.`);
+    const sidebar = document.querySelector('.sidebar');
+    requestAnimationFrame(() => { sidebar.scrollTop = sidebar.scrollHeight; });
   }
+  lastUpdateState = s.state;
   if (manualUpdateCheck && s.state === 'latest') { showToast("You're on the latest version"); manualUpdateCheck = false; }
   if (manualUpdateCheck && s.state === 'error') { showToast("Couldn't check for updates (are you online?)", 'error'); manualUpdateCheck = false; }
   if (s.state === 'downloading' || s.state === 'ready') manualUpdateCheck = false;

@@ -66,14 +66,21 @@
         </button>
       </div>
 
-      <div id="updateBox" class="update-box hidden">
-        <div class="update-title"><i class="fa-solid fa-gift"></i><span id="updateTitle">Update ready</span></div>
-        <div class="update-sub">Your data stays exactly as it is.</div>
-        <button class="btn btn-primary btn-block" onclick="installUpdate()"><i class="fa-solid fa-rotate"></i>Restart to update</button>
-      </div>
-      <div class="app-version">
-        <span id="appVersion"></span>
-        <button id="updateCheck" onclick="checkForUpdates()">Check for updates</button>
+      <div id="updateCard" class="update-card" data-state="idle">
+        <div class="uc-row">
+          <span class="uc-icon"><i id="ucIcon" class="fa-solid fa-circle-check"></i></span>
+          <div class="uc-text">
+            <div class="uc-title" id="ucTitle">Celestial</div>
+            <div class="uc-sub" id="ucSub"></div>
+          </div>
+          <button id="updateCheck" class="uc-btn" onclick="checkForUpdates()" title="Check for updates">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        </div>
+        <div class="uc-progress"><span id="ucBar"></span></div>
+        <button class="btn btn-primary btn-block uc-restart" onclick="installUpdate()">
+          <i class="fa-solid fa-rocket"></i>Restart to update
+        </button>
       </div>
     </aside>
 
