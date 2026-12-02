@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#241443"/>
+      <stop offset="0.55" stop-color="#120c26"/>
+      <stop offset="1" stop-color="#070a14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.42" cy="0.55" r="0.55">
+      <stop offset="0" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x1="0.5" y1="0.18" x2="0.32" y2="0.9">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="0.3" stop-color="#f9a8d4"/>
+      <stop offset="0.62" stop-color="#ec4899"/>
+      <stop offset="1" stop-color="#9333ea"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#a5f3fc"/>
+    </linearGradient>
+    <radialGradient id="starGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#67e8f9" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#67e8f9" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="crescent">
+      <rect width="1024" height="1024" fill="#000"/>
+      <circle cx="455" cy="555" r="315" fill="#fff"/>
+      <circle cx="615" cy="430" r="270" fill="#000"/>
+    </mask>
+    <clipPath id="tileClip">
+      <rect width="1024" height="1024" rx="232"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#tileClip)">
+    <rect width="1024" height="1024" fill="url(#tile)"/>
+    <rect width="1024" height="1024" fill="url(#glow)"/>
+
+    <!-- faint orbit ring -->
+    <ellipse cx="512" cy="540" rx="420" ry="150" transform="rotate(-24 512 540)"
+             fill="none" stroke="#c4b5fd" stroke-opacity="0.16" stroke-width="10"/>
+
+    <!-- crescent moon -->
+    <rect width="1024" height="1024" fill="url(#moon)" mask="url(#crescent)"/>
+
+    <!-- main sparkle -->
+    <circle cx="680" cy="372" r="190" fill="url(#starGlow)"/>
+    <path transform="translate(680 372) scale(150)" fill="url(#star)"
+          d="M0,-1 C0.1,-0.25 0.25,-0.1 1,0 C0.25,0.1 0.1,0.25 0,1 C-0.1,0.25 -0.25,0.1 -1,0 C-0.25,-0.1 -0.1,-0.25 0,-1 Z"/>
+
+    <!-- small stars -->
+    <path transform="translate(808 610) scale(52)" fill="#fde68a"
+          d="M0,-1 C0.1,-0.25 0.25,-0.1 1,0 C0.25,0.1 0.1,0.25 0,1 C-0.1,0.25 -0.25,0.1 -1,0 C-0.25,-0.1 -0.1,-0.25 0,-1 Z"/>
+    <circle cx="560" cy="200" r="16" fill="#e9d5ff"/>
+    <circle cx="245" cy="215" r="11" fill="#e9d5ff" fill-opacity="0.7"/>
+    <circle cx="840" cy="820" r="12" fill="#67e8f9" fill-opacity="0.8"/>
+  </g>
+</svg>

@@ -5,5 +5,9 @@ contextBridge.exposeInMainWorld('api', {
   saveData: (data) => ipcRenderer.invoke('save-data', data),
   exportBackup: () => ipcRenderer.invoke('export-backup'),
   importBackup: () => ipcRenderer.invoke('import-backup'),
-  clearData: () => ipcRenderer.invoke('clear-data') // Exposing the clean purge process
+  clearData: () => ipcRenderer.invoke('clear-data'),
+  listBackups: () => ipcRenderer.invoke('list-backups'),
+  restoreBackup: (name) => ipcRenderer.invoke('restore-backup', name),
+  openBackupsFolder: () => ipcRenderer.invoke('open-backups-folder'),
+  setDiscordPresence: (info) => ipcRenderer.send('discord-presence', info)
 });

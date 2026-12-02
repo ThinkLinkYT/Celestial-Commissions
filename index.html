@@ -3,715 +3,551 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src https://open.er-api.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Celestial Dashboard & Ledger</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="./vendor/fontawesome/css/fontawesome.min.css">
+  <link rel="stylesheet" href="./vendor/fontawesome/css/solid.min.css">
+  <link rel="stylesheet" href="./vendor/fontawesome/css/regular.min.css">
+  <link rel="stylesheet" href="./vendor/fontawesome/css/brands.min.css">
   <link rel="stylesheet" href="./styles.css">
-
-  <style>
-    :root {
-      /* DEFAULT MODE: Cosmic Slate Blue Palette */
-      --bg-main: #0b0f19;       
-      --bg-sidebar: #05070c;    
-      --bg-header: rgba(11, 15, 25, 0.75); 
-      --bg-card: rgba(30, 41, 59, 0.3);   
-      --border-card: rgba(255, 255, 255, 0.05);
-
-      --theme-hue: 280; 
-      --theme-color: #a855f7; 
-      --theme-color-hover: #9333ea; 
-      --theme-glow: rgba(168, 85, 247, 0.2);
-      --theme-border: rgba(168, 85, 247, 0.35);
-
-      /* Classic multi-colored cosmic palette */
-      --color-fiat: #ec4899;      /* Pink */
-      --color-robux: #eab308;     /* Yellow */
-      --color-combined: #a855f7;  /* Purple */
-      --color-ratio: #06b6d4;     /* Cyan */
-      
-      --orb-opacity: 0.15;
-    }
-
-    /* CUSTOM MODE: Full color-space saturation morph based on your slider! */
-    body.theme-custom {
-      /* Deeply saturated dark background variants derived from your specific Hue */
-      --bg-main: hsl(var(--theme-hue), 55%, 7%);              /* Rich, heavily color-tinted backdrop */
-      --bg-sidebar: hsl(var(--theme-hue), 60%, 4%);           /* Ultra-dark color contrast sidebar */
-      --bg-header: hsla(var(--theme-hue), 55%, 7%, 0.75);     /* Tinted frosted header */
-      --bg-card: hsla(var(--theme-hue), 45%, 13%, 0.35);      /* Richly tinted glass card background */
-      --border-card: hsla(var(--theme-hue), 85%, 60%, 0.15);  /* Coordinated glowing border */
-
-      /* Dynamic Neon Accents */
-      --theme-color: hsl(var(--theme-hue), 95%, 65%);
-      --theme-color-hover: hsl(var(--theme-hue), 100%, 72%);
-      --theme-glow: hsla(var(--theme-hue), 95%, 65%, 0.25);
-      --theme-border: hsla(var(--theme-hue), 95%, 65%, 0.4);
-
-      /* Highly Coordinate Harmonious Palette (Saves you from bad color combos) */
-      --color-fiat: hsl(calc(var(--theme-hue) - 30), 95%, 65%);       /* Sweet warm-shifted analog */
-      --color-robux: hsl(calc(var(--theme-hue) + 30), 100%, 65%);     /* Sweeter cool-shifted analog */
-      --color-combined: hsl(var(--theme-hue), 95%, 65%);              /* Direct matching hue accent */
-      --color-ratio: hsl(calc(var(--theme-hue) + 150), 95%, 63%);     /* Striking high-contrast complement */
-      
-      --orb-opacity: 0.35; /* Drench the background in raw light */
-    }
-
-    /* Global Transitions for butter-smooth color transitions */
-    * {
-      transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
-                  border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
-                  color 0.3s ease, 
-                  box-shadow 0.4s ease;
-    }
-    
-    /* Ignore transition delay on high frequency controls */
-    input, select, textarea, #themeHueSlider {
-      transition: none !important;
-    }
-
-    /* Dynamic Fluid Mesh Background */
-    .theme-orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(140px);
-      z-index: -10;
-      pointer-events: none;
-      opacity: var(--orb-opacity);
-      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .orb-1 {
-      top: -15%;
-      left: -10%;
-      width: 55vw;
-      height: 55vw;
-      background: var(--color-combined);
-    }
-    .orb-2 {
-      bottom: -15%;
-      right: -10%;
-      width: 50vw;
-      height: 50vw;
-      background: var(--color-ratio);
-    }
-
-    /* Overwrite Tailwind defaults with dynamic theme variables */
-    body { 
-      background-color: var(--bg-main) !important; 
-      overflow: hidden; /* Lock viewport structure */
-    }
-    header { 
-      background-color: var(--bg-header) !important; 
-      border-color: var(--border-card) !important;
-      backdrop-filter: blur(12px);
-    }
-    aside { 
-      background-color: var(--bg-sidebar) !important; 
-      border-color: var(--border-card) !important; 
-    }
-    main { 
-      background-color: transparent !important; /* Let ambient background shine through */
-    }
-    
-    .glass-card {
-      background-color: var(--bg-card) !important;
-      border-color: var(--border-card) !important;
-      backdrop-filter: blur(16px);
-    }
-
-    /* Target hardcoded border classes */
-    .border-white\/5, .border-white\/10, .border-white\/15 { border-color: var(--border-card) !important; }
-    .divide-white\/5 > * + * { border-color: var(--border-card) !important; }
-
-    /* Override hardcoded background classes */
-    .bg-slate-900\/10 { background-color: transparent !important; }
-    .bg-slate-950\/40 { background-color: var(--bg-sidebar) !important; }
-    .bg-slate-800\/40 { background-color: var(--bg-card) !important; }
-    .bg-slate-950\/60 { background-color: hsla(var(--theme-hue), 55%, 4%, 0.8) !important; }
-    .bg-slate-900 { background-color: var(--bg-card) !important; }
-    .bg-slate-950 { background-color: var(--bg-sidebar) !important; }
-    .bg-slate-800\/30 { background-color: hsla(var(--theme-hue), 40%, 15%, 0.25) !important; }
-
-    /* Modern & Robust Custom Scrollbars */
-    * {
-      scrollbar-width: auto; /* Fallback: standard auto scrollbars */
-      scrollbar-color: var(--theme-color) rgba(0, 0, 0, 0.35); /* Fallback for Firefox */
-    }
-
-    ::-webkit-scrollbar {
-      width: 10px;  /* Comfortable vertical thickness */
-      height: 10px; /* Comfortable horizontal thickness */
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(0, 0, 0, 0.3) !important; /* Dark track base */
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--theme-color) !important; /* Dynamically colored handle */
-      border: 2px solid var(--bg-main); /* Visual gap padding effect */
-      border-radius: 999px;
-      box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--theme-color-hover) !important; /* Brighten on mouse hover */
-    }
-
-    /* Inputs, Buttons, and Select Overhaul */
-    input, select, textarea {
-      background-color: hsla(var(--theme-hue), 50%, 5%, 0.6) !important;
-      border-color: var(--border-card) !important;
-      color: #ffffff !important;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--theme-color) !important;
-      box-shadow: 0 0 10px var(--theme-glow) !important;
-    }
-
-    /* Card Accent Colors */
-    .card-fiat { border-color: var(--color-fiat) !important; }
-    .text-fiat { color: var(--color-fiat) !important; }
-    .card-robux { border-color: var(--color-robux) !important; }
-    .text-robux { color: var(--color-robux) !important; }
-    .card-combined { border-color: var(--color-combined) !important; }
-    .text-combined { color: var(--color-combined) !important; }
-    .card-ratio { border-color: var(--color-ratio) !important; }
-    .text-ratio { color: var(--color-ratio) !important; }
-
-    /* Dynamic UI Helper Classes */
-    .theme-text { color: var(--theme-color) !important; }
-    .theme-border { border-color: var(--theme-color) !important; }
-    .theme-border-glow { border-color: var(--theme-border) !important; }
-    .theme-bg-glow { background-color: var(--theme-glow) !important; }
-    .theme-bg { background-color: var(--theme-color) !important; }
-    .theme-bg-hover:hover { background-color: var(--theme-color-hover) !important; }
-    
-    .theme-shadow { 
-      box-shadow: 0 10px 25px -5px var(--theme-glow), 0 8px 10px -6px var(--theme-glow) !important; 
-    }
-
-    /* Active Sidebar Navigation Item styling */
-    .nav-btn.active {
-      background: linear-gradient(90deg, var(--theme-glow) 0%, transparent 100%) !important;
-      border-left: 4px solid var(--theme-color) !important;
-      color: #ffffff !important;
-    }
-
-    /* Glowing Text Gradient Title */
-.theme-gradient {
-  background: linear-gradient(135deg, 
-    var(--color-fiat) 0%, 
-    var(--color-combined) 50%, 
-    var(--color-ratio) 100%
-  ) !important;
-  -webkit-background-clip: text !important;
-  
-  /* 💡 ADD THIS LINE BELOW: */
-  background-clip: text !important;
-  
-  -webkit-text-fill-color: transparent !important;
-}
-    
-
-    .theme-gradient-bar {
-      background: linear-gradient(90deg, 
-        var(--color-fiat) 0%, 
-        var(--color-combined) 50%, 
-        var(--color-ratio) 100%
-      ) !important;
-    }
-
-    /* Modals & Dialog Boxes custom coloring */
-    #receiptModal > div {
-      background-color: hsl(var(--theme-hue), 45%, 10%) !important;
-      border-color: var(--theme-border) !important;
-      box-shadow: 0 25px 50px -12px var(--theme-glow) !important;
-    }
-    #toast {
-      background-color: hsl(var(--theme-hue), 50%, 10%) !important;
-      border-color: var(--theme-border) !important;
-    }
-
-    /* Dynamic Sticky Spreadsheet Headers */
-    .sticky-header-th {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 10 !important;
-      background-color: var(--bg-sidebar) !important; /* Opaque matching base colors */
-      border-bottom: 2px solid var(--border-card) !important;
-    }
-
-    /* Fix: Force any empty table cells to maintain their height and structural spacing */
-    #sheetsTable td:empty::after {
-      content: "\00a0"; 
-      display: inline-block;
-    }
-  </style>
 </head>
-<body class="text-gray-100 min-h-screen flex flex-col font-sans relative">
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
 
-  <div class="theme-orb orb-1"></div>
-  <div class="theme-orb orb-2"></div>
-
-  <header class="border-b px-6 py-4 flex items-center justify-between sticky top-0 z-40">
-    <div class="flex items-center gap-3">
-      <img 
-        src="./assets/icon.png" 
-        alt="Celestial Logo" 
-        class="w-10 h-10 rounded-xl object-cover border border-white/10 theme-shadow"
-      />
-      <div>
-        <h1 class="text-xl font-bold theme-gradient">Celestial</h1>
-        <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold">Commission Tracker</p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-4 bg-slate-800/40 px-4 py-2 rounded-xl border border-white/5">
-      
-      <div class="flex bg-slate-950/60 p-1 rounded-lg border border-white/5">
-        <button 
-          id="themeBtnDefault" 
-          onclick="setThemeMode('default')" 
-          class="text-[10px] uppercase font-black px-2.5 py-1 rounded transition duration-150"
-        >
-          Default
-        </button>
-        <button 
-          id="themeBtnCustom" 
-          onclick="setThemeMode('custom')" 
-          class="text-[10px] uppercase font-black px-2.5 py-1 rounded transition duration-150"
-        >
-          Custom
-        </button>
+  <div class="app">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./assets/icon.png" alt="Celestial logo">
+        <div>
+          <div class="brand-name">Celestial</div>
+          <div class="brand-sub">Commission Tracker</div>
+        </div>
       </div>
 
-      <div id="sliderWrapper" class="flex items-center gap-2 transition duration-200">
-        <i class="fa-solid fa-palette text-xs theme-text"></i>
-        <input 
-          id="themeHueSlider" 
-          type="range" 
-          min="0" 
-          max="360" 
-          value="280" 
-          oninput="updateTheme(this.value)"
-        >
-      </div>
-
-      <div class="h-4 w-px bg-white/10"></div>
-
-      <div class="text-xs text-slate-300 flex items-center gap-2">
-        <i class="fa-solid fa-calculator theme-text"></i>
-        <span>Exchange Config:</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <span class="text-xs font-mono font-bold text-yellow-400">1 rbx =</span>
-        <input id="rbxRateInput" type="number" step="0.01" value="0.55" class="w-16 bg-slate-900/60 border border-white/10 rounded px-2 py-0.5 text-xs text-center font-mono font-bold text-emerald-400 focus:outline-none focus:border-purple-500">
-        <span id="rbxRateCurrLabel" class="text-xs font-bold text-emerald-400">PHP</span>
-      </div>
-      <div class="h-4 w-px bg-white/10"></div>
-      <div class="flex items-center gap-1.5">
-        <i class="fa-solid fa-globe text-xs theme-text"></i>
-        <select id="currencySelector" onchange="changeCurrency(this.value)" class="bg-slate-900/60 border border-white/10 rounded px-2 py-0.5 text-xs font-bold text-slate-300 focus:outline-none focus:border-purple-500 cursor-pointer">
-          <option value="PHP">🇵🇭 PHP</option>
-          <option value="USD">🇺🇸 USD</option>
-          <option value="EUR">🇪🇺 EUR</option>
-          <option value="GBP">🇬🇧 GBP</option>
-          <option value="JPY">🇯🇵 JPY</option>
-          <option value="CAD">🇨🇦 CAD</option>
-          <option value="AUD">🇦🇺 AUD</option>
-          <option value="KRW">🇰🇷 KRW</option>
-          <option value="SGD">🇸🇬 SGD</option>
-        </select>
-      </div>
-    </div>
-  </header>
-
-  <div class="flex flex-1 overflow-hidden">
-    
-    <aside class="w-64 border-r p-4 flex flex-col gap-2">
-      <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 w-full text-left">
-        <i class="fa-solid fa-chart-pie w-5"></i><span>Dashboard</span>
+      <div class="nav-label">Workspace</div>
+      <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn active">
+        <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
       </button>
-      <button onclick="switchTab('sheet')" id="btn-sheet" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 w-full text-left">
-        <i class="fa-solid fa-table-cells w-5"></i><span>Celestial Sheets</span>
+      <button onclick="switchTab('sheet')" id="btn-sheet" class="nav-btn">
+        <i class="fa-solid fa-table-cells"></i><span>Ledger</span>
+        <span class="nav-count" id="nav-count">0</span>
       </button>
-      <button onclick="switchTab('parser')" id="btn-parser" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 w-full text-left">
-        <i class="fa-solid fa-file-import w-5"></i><span>VGen Import</span>
-      </button>
-      <button onclick="switchTab('manual')" id="btn-manual" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 w-full text-left">
-        <i class="fa-solid fa-circle-plus w-5"></i><span>Manual Record</span>
+      <button onclick="switchTab('clients')" id="btn-clients" class="nav-btn">
+        <i class="fa-solid fa-user-group"></i><span>Clients</span>
+        <span class="nav-count" id="nav-clients">0</span>
       </button>
 
-      <div class="flex-1"></div>
+      <div class="nav-label">Add records</div>
+      <button onclick="switchTab('parser')" id="btn-parser" class="nav-btn">
+        <i class="fa-solid fa-file-invoice"></i><span>VGen Import</span>
+      </button>
+      <button onclick="switchTab('manual')" id="btn-manual" class="nav-btn">
+        <i class="fa-solid fa-pen-to-square"></i><span>Manual Record</span>
+      </button>
 
-      <div class="mt-auto border-t border-white/10 pt-4 flex flex-col gap-1">
-        <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold px-2 mb-1">Database System</p>
-        <button onclick="exportBackupData()" class="text-slate-400 hover:text-white hover:bg-slate-800/40 flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-150 text-xs w-full text-left">
-          <i class="fa-solid fa-file-export w-4 theme-text"></i><span>Export Backup</span>
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-section">
+        <div class="nav-label">Data</div>
+        <button onclick="exportBackupData()" class="side-action">
+          <i class="fa-solid fa-cloud-arrow-down"></i><span>Export backup</span>
         </button>
-        <button onclick="importBackupData()" class="text-slate-400 hover:text-white hover:bg-slate-800/40 flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-150 text-xs w-full text-left">
-          <i class="fa-solid fa-file-import w-4 theme-text"></i><span>Import Backup</span>
+        <button onclick="importBackupData()" class="side-action">
+          <i class="fa-solid fa-cloud-arrow-up"></i><span>Import backup</span>
         </button>
-        <button onclick="clearAllData()" class="text-slate-500 hover:text-red-400 hover:bg-red-500/5 flex items-center gap-2.5 px-3 py-2 rounded-lg transition duration-150 text-xs w-full text-left">
-          <i class="fa-solid fa-trash-can w-4 text-red-500/80"></i><span>Clear All Data</span>
+        <button onclick="openBackups()" class="side-action">
+          <i class="fa-solid fa-clock-rotate-left"></i><span>Auto-backups</span>
+        </button>
+        <button onclick="clearAllData()" class="side-action danger">
+          <i class="fa-solid fa-trash-can"></i><span>Clear all data</span>
         </button>
       </div>
     </aside>
 
-<!-- REPLACE YOUR EXISTING <main> TAG WITH THIS: -->
-<main class="flex-1 h-screen overflow-y-auto p-6 pb-32">
-        
-      <section id="tab-dashboard" class="tab-content flex flex-col gap-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div class="glass-card p-6 border-l-4 card-fiat transition duration-300">
-            <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Total Fiat Earned</p>
-            <h2 id="stat-money" class="text-2xl font-black text-white tracking-tight mt-1">PHP 0.00</h2>
-            <p class="text-[10px] text-fiat mt-2 font-mono"><i class="fa-solid fa-wallet"></i> Direct cash channels</p>
-          </div>
-          <div class="glass-card p-6 border-l-4 card-robux transition duration-300">
-            <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Total Robux Earned</p>
-            <h2 id="stat-robux" class="text-2xl font-black text-white tracking-tight mt-1">0 rbx</h2>
-            <p id="stat-robux-val" class="text-[10px] text-robux mt-2 font-mono">≈ PHP 0.00 equivalent</p>
-          </div>
-          <div class="glass-card p-6 border-l-4 card-combined transition duration-300">
-            <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Total Combined Income</p>
-            <h2 id="stat-combined" class="text-2xl font-black theme-gradient tracking-tight mt-1">PHP 0.00</h2>
-            <p class="text-[10px] text-combined mt-2 font-mono"><i class="fa-solid fa-sack-dollar"></i> Net valuation</p>
-          </div>
-          <div class="glass-card p-6 border-l-4 card-ratio transition duration-300">
-            <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Ratio (Robux / Fiat)</p>
-            <h2 id="stat-ratio" class="text-2xl font-black text-white tracking-tight mt-1">50% / 50%</h2>
-            <p class="text-[10px] text-ratio mt-2 font-mono"><i class="fa-solid fa-chart-line"></i> Order source share</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="glass-card p-5 lg:col-span-2">
-            <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4"><i class="fa-solid fa-chart-bar mr-2 theme-text"></i>Monthly Commissions Performance</h3>
-            <div class="h-64 relative">
-              <canvas id="monthlyChart"></canvas>
-            </div>
-          </div>
-          <div class="glass-card p-5 flex flex-col justify-between">
-            <div>
-              <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4"><i class="fa-solid fa-compass-drafting mr-2 theme-text"></i>Commission Status</h3>
-              <div class="flex flex-col gap-3 mt-4">
-                <div class="flex justify-between items-center bg-slate-800/30 p-3 rounded-lg border border-white/5">
-                  <span class="text-xs text-slate-300">Total Commissions</span>
-                  <span id="stat-total-count" class="font-bold text-sm theme-text">0</span>
-                </div>
-                <div class="flex justify-between items-center bg-slate-800/30 p-3 rounded-lg border border-white/5">
-                  <span class="text-xs text-slate-300">Avg. Value (Money)</span>
-                  <span id="stat-avg-money" class="font-bold text-sm text-purple-400">PHP 0.00</span>
-                </div>
-                <div class="flex justify-between items-center bg-slate-800/30 p-3 rounded-lg border border-white/5">
-                  <span class="text-xs text-slate-300">Avg. Value (Robux)</span>
-                  <span id="stat-avg-robux" class="font-bold text-sm text-yellow-400">0 rbx</span>
-                </div>
-              </div>
-            </div>
-            <div class="mt-4 pt-4 border-t border-white/5 flex items-center gap-3">
-              <div class="theme-bg-glow p-2.5 rounded-lg theme-text">
-                <i class="fa-solid fa-crown"></i>
-              </div>
-              <div class="flex-1">
-                <p class="text-[10px] text-slate-400 uppercase font-bold">Top Source</p>
-                <p id="top-source" class="text-xs font-extrabold text-slate-200">TikTok</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-sheet" class="tab-content hidden flex flex-col gap-4 h-full">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-table-list theme-text"></i>Ledger Spreadsheet
-            </h2>
-            <p class="text-xs text-slate-400">Double-click on any cell to edit details inline instantly. Click away or hit Enter to save changes.</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <button onclick="addRow()" class="theme-bg theme-bg-hover text-white text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-2 transition theme-shadow">
-              <i class="fa-solid fa-plus"></i> Add Row
-            </button>
-            <button onclick="saveAllChanges()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold flex items-center gap-2 transition shadow-lg shadow-emerald-600/20">
-              <i class="fa-solid fa-floppy-disk"></i> Force Save Ledger
-            </button>
-          </div>
-        </div>
-
-        <div class="glass-card overflow-hidden flex flex-col flex-1">
-          <div class="overflow-auto max-h-[calc(100vh-250px)] w-full">
-            <table class="w-full border-collapse text-left text-xs text-slate-200 min-w-[1300px]" id="sheetsTable">
-              <thead>
-                <tr class="border-b border-white/10 uppercase tracking-wider text-[10px] text-slate-400">
-                  <th class="p-3 font-semibold text-center w-12 sticky-header-th">#</th>
-                  <th class="p-3 font-semibold sticky-header-th min-w-[110px]">Date Ordered</th>
-                  <th class="p-3 font-semibold sticky-header-th min-w-[160px]">Type of Commission</th>
-                  <th class="p-3 font-semibold text-right sticky-header-th min-w-[90px]">Price</th>
-                  <th class="p-3 font-semibold text-right sticky-header-th min-w-[80px]">Tip</th>
-                  <th class="p-3 font-semibold sticky-header-th min-w-[110px]">App Ordered</th>
-                  <th class="p-3 font-semibold sticky-header-th min-w-[110px]">App Paid</th>
-                  <th class="p-3 font-semibold sticky-header-th min-w-[110px]">Date Paid</th>
-                  <th class="p-3 font-semibold sticky-header-th min-w-[130px]">Client Name</th>
-                  <th class="p-3 font-semibold theme-text sticky-header-th min-w-[180px]">Email</th>
-                  <th class="p-3 font-semibold sticky-header-th min-w-[100px]">Currency</th>
-                  <th class="p-3 font-semibold text-center w-36 sticky-header-th">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="ledgerBody" class="divide-y divide-white/5">
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-parser" class="tab-content hidden flex flex-col gap-6">
+    <!-- ============ Main ============ -->
+    <div class="main">
+      <header class="topbar">
         <div>
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-file-import theme-text"></i>VGen Invoice Auto-Filler
-          </h2>
-          <p class="text-xs text-slate-400">Paste the invoice contents or drop a text export file to scan details automatically.</p>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <p class="page-sub" id="pageSub">Your earnings at a glance</p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="flex flex-col gap-4">
-            <div class="glass-card p-5">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3"><i class="fa-solid fa-keyboard mr-1.5 theme-text"></i>Copy-Paste Invoice Text</h3>
-              <textarea id="vgenPasteBox" rows="8" placeholder="INVOICE #VGEN-9082&#10;To: bunny (bunny@example.com)&#10;Date Paid: June 28, 2026&#10;Items: Solo - 1R Full Bod: PHP 900.00&#10;Tip: PHP 157.00&#10;Total Paid: PHP 1,057.00&#10;Via: Paypal" class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-slate-200 font-mono focus:outline-none theme-border-glow placeholder-slate-600 transition resize-none"></textarea>
-              <button onclick="parseVGenInput()" class="mt-3 w-full theme-bg theme-bg-hover text-white text-xs py-2.5 rounded-lg font-bold transition theme-shadow">
-                <i class="fa-solid fa-magnifying-glass"></i> Extract & Autofill Receipt
-              </button>
-            </div>
-
-            <div onclick="triggerFileInput()" id="dropZone" class="glass-card p-8 border-2 border-dashed border-white/10 hover:border-slate-500 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition hover:bg-slate-800/10">
-              <div class="theme-bg-glow w-12 h-12 rounded-xl flex items-center justify-center theme-text text-lg mb-3">
-                <i class="fa-solid fa-file-arrow-up"></i>
-              </div>
-              <h3 class="text-xs font-bold text-slate-200">Drag & Drop or Click to Upload VGen Invoice</h3>
-              <p class="text-[10px] text-slate-500 mt-1">Supports standard text transcripts, CSV exports, or PDFs.</p>
-            </div>
-            <input type="file" id="vgenFileInput" accept=".txt,.csv,.pdf" class="hidden" onchange="handleFileSelect(event)">
+        <div class="controls">
+          <div class="control" title="How much 1 Robux is worth in your display currency">
+            <i class="fa-solid fa-coins"></i>
+            <span class="control-label">1 rbx =</span>
+            <input id="rbxRateInput" class="rate-input" type="number" step="any" min="0">
+            <span id="rbxRateCurrLabel" class="rate-curr">PHP</span>
           </div>
 
-          <div class="glass-card p-5 flex flex-col justify-between theme-border-glow border">
-            <div>
-              <div class="flex items-center justify-between border-b border-white/5 pb-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300"><i class="fa-solid fa-rectangle-list mr-1.5 theme-text"></i>Parsed Invoice Preview</h3>
-                <span class="theme-bg-glow theme-text text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Auto-detected</span>
-              </div>
+          <div class="control" title="Display currency">
+            <i class="fa-solid fa-globe"></i>
+            <span id="rateStatus" class="rate-dot offline"></span>
+            <select id="currencySelector" class="select-bare" onchange="changeCurrency(this.value)">
+              <option value="PHP">PHP · Peso</option>
+              <option value="USD">USD · Dollar</option>
+              <option value="EUR">EUR · Euro</option>
+              <option value="GBP">GBP · Pound</option>
+              <option value="JPY">JPY · Yen</option>
+              <option value="CAD">CAD · Dollar</option>
+              <option value="AUD">AUD · Dollar</option>
+              <option value="KRW">KRW · Won</option>
+              <option value="SGD">SGD · Dollar</option>
+            </select>
+          </div>
 
-              <div class="grid grid-cols-2 gap-4 mt-4">
-                <div>
-                  <label class="text-[10px] text-slate-400 uppercase font-semibold">Client Name</label>
-                  <input id="prevClient" type="text" class="w-full bg-slate-950/40 border border-white/5 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none theme-border mt-1">
+          <button id="discordToggle" class="control discord-toggle" onclick="toggleDiscord()">
+            <i class="fa-brands fa-discord"></i>
+            <span class="switch"><span></span></span>
+          </button>
+
+          <div class="control" title="Theme">
+            <i class="fa-solid fa-palette"></i>
+            <div class="segmented">
+              <button id="themeBtnDefault" onclick="setThemeMode('default')">Cosmic</button>
+              <button id="themeBtnCustom" onclick="setThemeMode('custom')">Custom</button>
+            </div>
+            <div id="sliderWrapper" class="hue-wrap">
+              <input id="themeHueSlider" type="range" min="0" max="360" value="280" oninput="updateTheme(this.value)">
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="banner" class="banner hidden">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div class="banner-text"></div>
+          <button class="icon-btn" onclick="hideBanner()" title="Dismiss"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- ============ Dashboard ============ -->
+        <section id="tab-dashboard" class="tab-content stack">
+          <div class="grid grid-stats">
+            <div class="card stat fiat">
+              <div class="stat-top">
+                <span class="stat-label">Fiat earned</span>
+                <span class="stat-icon"><i class="fa-solid fa-wallet"></i></span>
+              </div>
+              <div id="stat-money" class="stat-value">PHP 0.00</div>
+              <div class="stat-foot" id="stat-money-sub">0 cash orders</div>
+            </div>
+            <div class="card stat robux">
+              <div class="stat-top">
+                <span class="stat-label">Robux earned</span>
+                <span class="stat-icon"><i class="fa-solid fa-gem"></i></span>
+              </div>
+              <div id="stat-robux" class="stat-value">0 rbx</div>
+              <div id="stat-robux-val" class="stat-foot tone">≈ PHP 0.00 equivalent</div>
+            </div>
+            <div class="card stat combined">
+              <div class="stat-top">
+                <span class="stat-label">Combined income</span>
+                <span class="stat-icon"><i class="fa-solid fa-sack-dollar"></i></span>
+              </div>
+              <div id="stat-combined" class="stat-value gradient">PHP 0.00</div>
+              <div class="stat-foot">Fiat + Robux value</div>
+            </div>
+            <div class="card stat ratio">
+              <div class="stat-top">
+                <span class="stat-label">Robux / Fiat split</span>
+                <span class="stat-icon"><i class="fa-solid fa-scale-balanced"></i></span>
+              </div>
+              <div id="stat-ratio" class="stat-value">0% / 0%</div>
+              <div class="ratio-bar"><span class="r" id="ratio-r" style="width:0%"></span><span class="f" id="ratio-f" style="width:0%"></span></div>
+            </div>
+          </div>
+
+          <div class="grid grid-2-1">
+            <div class="card card-pad">
+              <div class="card-head">
+                <h3 class="card-title"><i class="fa-solid fa-chart-column"></i>Monthly performance</h3>
+                <div class="legend">
+                  <span style="--dot: var(--c-robux)">Robux</span>
+                  <span style="--dot: var(--c-fiat)" id="legend-fiat">Fiat (PHP)</span>
                 </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 uppercase font-semibold">Client Email</label>
-                  <input id="prevEmail" type="email" class="w-full bg-slate-950/40 border border-white/5 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none theme-border mt-1 placeholder-slate-500" placeholder="Not found">
+              </div>
+              <div class="chart-box"><canvas id="monthlyChart"></canvas></div>
+            </div>
+
+            <div class="card card-pad">
+              <div class="card-head">
+                <h3 class="card-title"><i class="fa-solid fa-compass-drafting"></i>Overview</h3>
+              </div>
+              <div class="kv-list">
+                <div class="kv">
+                  <span class="kv-k"><i class="fa-solid fa-hashtag"></i>Total commissions</span>
+                  <span id="stat-total-count" class="kv-v">0</span>
                 </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 uppercase font-semibold">Commission Type</label>
-                  <input id="prevCommType" type="text" class="w-full bg-slate-950/40 border border-white/5 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none theme-border mt-1">
+                <div class="kv">
+                  <span class="kv-k"><i class="fa-solid fa-wallet"></i>Avg. fiat order</span>
+                  <span id="stat-avg-money" class="kv-v" style="color: var(--c-fiat)">PHP 0.00</span>
                 </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 uppercase font-semibold">Base Price</label>
-                  <input id="prevPrice" type="number" class="w-full bg-slate-950/40 border border-white/5 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none theme-border mt-1 font-mono">
+                <div class="kv">
+                  <span class="kv-k"><i class="fa-solid fa-gem"></i>Avg. Robux order</span>
+                  <span id="stat-avg-robux" class="kv-v" style="color: var(--c-robux)">0 rbx</span>
                 </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 uppercase font-semibold">Tip Amount</label>
-                  <input id="prevTip" type="number" class="w-full bg-slate-950/40 border border-white/5 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none theme-border mt-1 font-mono">
+                <div class="kv">
+                  <span class="kv-k"><i class="fa-solid fa-list-check"></i>Active work</span>
+                  <span id="stat-active" class="status-mini"></span>
                 </div>
+                <div class="kv">
+                  <span class="kv-k"><i class="fa-solid fa-hand-holding-heart"></i>Tips received</span>
+                  <span id="stat-tips" class="kv-v" style="color: #fde047">PHP 0.00</span>
+                </div>
+                <div class="kv">
+                  <span class="kv-k"><i class="fa-solid fa-hourglass-half"></i>Awaiting payment</span>
+                  <span id="stat-owed" class="kv-v" style="color: var(--c-ratio)">PHP 0.00</span>
+                </div>
+              </div>
+              <div class="top-source">
+                <div class="crown"><i class="fa-solid fa-crown"></i></div>
                 <div>
-                  <label class="text-[10px] text-slate-400 uppercase font-semibold">Currency Type</label>
-                  <select id="prevCurrency" class="w-full bg-slate-950/40 border border-white/5 rounded px-2 py-1.5 text-xs text-white focus:outline-none theme-border mt-1">
-                    <option value="Money">Money (PHP)</option>
-                    <option value="Robux">Robux</option>
+                  <div class="eyebrow">Top source</div>
+                  <div id="top-source" class="top-source-name">None yet</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-1-1">
+            <div class="card card-pad">
+              <div class="card-head">
+                <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i>Recent commissions</h3>
+                <button class="btn btn-ghost" onclick="switchTab('sheet')">View ledger <i class="fa-solid fa-arrow-right"></i></button>
+              </div>
+              <div id="recentList" class="recent"></div>
+            </div>
+            <div class="card card-pad">
+              <div class="card-head">
+                <h3 class="card-title"><i class="fa-solid fa-bullhorn"></i>Where orders come from</h3>
+                <span class="card-hint">by order count</span>
+              </div>
+              <div id="sourceBars" class="bars"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Ledger ============ -->
+        <section id="tab-sheet" class="tab-content hidden">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="input-wrap search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="ledgerSearch" class="input" type="text" placeholder="Search client, type, platform, date…" oninput="renderSheets()">
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <button onclick="saveAllChanges()" class="btn btn-ghost"><i class="fa-solid fa-floppy-disk"></i>Save</button>
+              <button onclick="addRow()" class="btn btn-primary"><i class="fa-solid fa-plus"></i>Add row</button>
+            </div>
+          </div>
+
+          <div class="chips" id="statusChips"></div>
+
+          <div class="card table-card">
+            <div class="table-scroll">
+              <table class="ledger" id="sheetsTable">
+                <thead>
+                  <tr>
+                    <th class="center">#</th>
+                    <th style="min-width:130px">Status</th>
+                    <th style="min-width:150px">Date ordered</th>
+                    <th style="min-width:180px">Commission type</th>
+                    <th class="num" style="min-width:120px">Price</th>
+                    <th class="num" style="min-width:110px">Tip</th>
+                    <th style="min-width:110px">Ordered on</th>
+                    <th style="min-width:110px">Paid via</th>
+                    <th style="min-width:150px">Payment</th>
+                    <th style="min-width:170px">Date paid</th>
+                    <th style="min-width:140px">Client</th>
+                    <th style="min-width:190px">Email</th>
+                    <th style="min-width:110px">Currency</th>
+                    <th class="center" style="width:90px">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerBody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span id="ledgerCount">0 records</span>
+              <span>Changes save automatically · click any cell to edit</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ Clients ============ -->
+        <section id="tab-clients" class="tab-content hidden">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="input-wrap search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="clientSearch" class="input" type="text" placeholder="Search clients…" oninput="renderClients()">
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <div class="control">
+                <i class="fa-solid fa-arrow-down-wide-short"></i>
+                <select id="clientSort" class="select-bare" onchange="renderClients()">
+                  <option value="spent">Most spent</option>
+                  <option value="orders">Most orders</option>
+                  <option value="recent">Most recent</option>
+                  <option value="name">Name A–Z</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div id="clientGrid" class="client-grid"></div>
+        </section>
+
+        <!-- ============ VGen Import ============ -->
+        <section id="tab-parser" class="tab-content hidden">
+          <div class="grid grid-1-1">
+            <div class="stack">
+              <div onclick="triggerFileInput()" id="dropZone" class="dropzone">
+                <div class="dropzone-icon"><i class="fa-solid fa-file-arrow-up"></i></div>
+                <div>
+                  <div class="dropzone-title">Drop a VGen invoice here, or click to browse</div>
+                  <div class="dropzone-sub">PDF, TXT or CSV — details are filled in automatically</div>
+                </div>
+              </div>
+              <input type="file" id="vgenFileInput" accept=".txt,.csv,.pdf" class="hidden" onchange="handleFileSelect(event)">
+
+              <div class="card card-pad">
+                <div class="card-head">
+                  <h3 class="card-title"><i class="fa-solid fa-paste"></i>Or paste the invoice text</h3>
+                </div>
+                <textarea id="vgenPasteBox" class="textarea" placeholder="Paste everything from the VGen invoice page here…"></textarea>
+                <button onclick="parseVGenInput()" class="btn btn-primary btn-block btn-lg" style="margin-top:14px">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>Read invoice
+                </button>
+              </div>
+            </div>
+
+            <div class="card card-pad">
+              <div class="card-head">
+                <h3 class="card-title"><i class="fa-solid fa-receipt"></i>Invoice preview</h3>
+                <span id="parseBadge" class="badge muted"><i class="fa-regular fa-circle"></i>Waiting for invoice</span>
+              </div>
+              <div class="form-grid" id="prevForm" data-plan="upfront">
+                <div class="field">
+                  <label for="prevClient">Client name</label>
+                  <input id="prevClient" type="text" class="input">
+                </div>
+                <div class="field">
+                  <label for="prevEmail">Client email <span class="opt">(optional)</span></label>
+                  <input id="prevEmail" type="email" class="input" placeholder="Not found in invoice">
+                </div>
+                <div class="field full">
+                  <label for="prevCommType">Commission type</label>
+                  <input id="prevCommType" type="text" class="input">
+                </div>
+                <div class="field">
+                  <label for="prevPrice">Base price</label>
+                  <input id="prevPrice" type="number" step="any" class="input mono">
+                </div>
+                <div class="field">
+                  <label for="prevTip">Tip</label>
+                  <input id="prevTip" type="number" step="any" class="input mono">
+                </div>
+                <div class="field">
+                  <label for="prevCurrency">Paid in</label>
+                  <select id="prevCurrency" class="select"></select>
+                </div>
+                <div class="field">
+                  <label for="prevAppPaid">Paid via</label>
+                  <input id="prevAppPaid" type="text" class="input">
+                </div>
+                <div class="field">
+                  <label for="prevPlan">Payment</label>
+                  <select id="prevPlan" class="select" onchange="setPlanView('prev')"><option value="upfront">100% upfront</option><option value="split">50/50</option></select>
+                </div>
+                <div class="field upfront-only">
+                  <label for="prevDatePaid">Date received</label>
+                  <input id="prevDatePaid" type="date" class="input">
+                </div>
+                <div class="field split-only">
+                  <label for="prevFirstPaid">First 50% paid on</label>
+                  <input id="prevFirstPaid" type="date" class="input">
+                </div>
+                <div class="field split-only">
+                  <label for="prevSecondPaid">Second 50% paid on <span class="opt">(empty if not yet)</span></label>
+                  <input id="prevSecondPaid" type="date" class="input">
+                </div>
+                <div class="field">
+                  <label for="prevStatus">Status</label>
+                  <select id="prevStatus" class="select">
+                    <option value="Queued">Queued</option>
+                    <option value="In progress">In progress</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Paid" selected>Paid</option>
                   </select>
                 </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 uppercase font-semibold">Platform Processed</label>
-                  <input id="prevAppPaid" type="text" class="w-full bg-slate-950/40 border border-white/5 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none theme-border mt-1">
-                </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 uppercase font-semibold">Date Received</label>
-                  <input id="prevDatePaid" type="text" class="w-full bg-slate-950/40 border border-white/5 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none theme-border mt-1">
+                <div id="prevConvHint" class="conv-hint full"></div>
+                <div class="form-actions">
+                  <button type="button" onclick="clearParsedInvoice()" class="btn btn-ghost">Clear</button>
+                  <button type="button" onclick="commitParsedInvoice()" class="btn btn-success"><i class="fa-solid fa-circle-check"></i>Add to ledger</button>
                 </div>
               </div>
             </div>
-
-            <button onclick="commitParsedInvoice()" class="mt-6 w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-3 rounded-lg font-bold transition shadow-lg shadow-emerald-600/10">
-              <i class="fa-solid fa-circle-check"></i> Append Receipt to Record
-            </button>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="tab-manual" class="tab-content hidden flex flex-col gap-6 pb-16">
-        <div>
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-circle-plus theme-text"></i>Manual Receipt Creator
-          </h2>
-          <p class="text-xs text-slate-400">Fill out this digital docket to register custom or off-platform commissions.</p>
-        </div>
+        <!-- ============ Manual ============ -->
+        <section id="tab-manual" class="tab-content hidden">
+          <div class="card card-pad" style="max-width: 860px; margin: 0 auto;">
+            <form id="manualForm" onsubmit="handleManualSubmit(event)" class="form-grid" data-plan="upfront">
+              <div class="form-section">Client</div>
+              <div class="field">
+                <label for="mClient">Client handle / username</label>
+                <input type="text" id="mClient" required class="input" placeholder="e.g. bunny">
+              </div>
+              <div class="field">
+                <label for="mEmail">Client email <span class="opt">(optional)</span></label>
+                <input type="email" id="mEmail" class="input" placeholder="e.g. client@example.com">
+              </div>
 
-        <div class="glass-card p-6 max-w-2xl mx-auto border border-white/5 w-full">
-          <form id="manualForm" onsubmit="handleManualSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Client Handle / Username</label>
-              <input type="text" id="mClient" required class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Client Email (Optional)</label>
-              <input type="email" id="mEmail" placeholder="e.g. client@example.com" class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Commission Type</label>
-              <input type="text" id="mType" placeholder="e.g. Solo - 1R Full Bod" required class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Base Price (Amount)</label>
-              <input type="number" id="mPrice" step="any" required class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1 font-mono">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Tip (Optional)</label>
-              <input type="number" id="mTip" step="any" value="0" class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1 font-mono">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Payment Currency</label>
-              <select id="mCurrency" class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1">
-                <option value="Money">Money (PHP)</option>
-                <option value="Robux">Robux</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Date Ordered</label>
-              <input type="text" id="mDateOrdered" placeholder="e.g. April 21 2026" required class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Date Fully Settled</label>
-              <input type="text" id="mDatePaid" placeholder="e.g. April 23 2026" required class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Lead Source (Platform Ordered)</label>
-              <input type="text" id="mAppOrdered" placeholder="e.g. TikTok, Discord, VGEN" required class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 uppercase font-semibold">Gateway (Payment Method)</label>
-              <input type="text" id="mAppPaid" placeholder="e.g. GCash, PayPal, Roblox" required class="w-full bg-slate-950/60 border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none theme-border mt-1">
-            </div>
+              <div class="form-section">Commission</div>
+              <div class="field full">
+                <label for="mType">Commission type</label>
+                <input type="text" id="mType" required class="input" placeholder="e.g. Solo – 1R Full Body">
+              </div>
+              <div class="field">
+                <label for="mPrice">Base price</label>
+                <input type="number" id="mPrice" step="any" min="0" required class="input mono" placeholder="0.00">
+              </div>
+              <div class="field">
+                <label for="mTip">Tip <span class="opt">(optional)</span></label>
+                <input type="number" id="mTip" step="any" min="0" value="0" class="input mono">
+              </div>
+              <div class="field">
+                <label for="mCurrency">Paid in</label>
+                <select id="mCurrency" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="mAppOrdered">Ordered on</label>
+                <input type="text" id="mAppOrdered" required class="input" placeholder="e.g. TikTok, Discord, VGen">
+              </div>
+              <div id="mConvHint" class="conv-hint full"></div>
 
-            <div class="col-span-1 md:col-span-2 flex justify-end gap-3 mt-4">
-              <button type="reset" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-5 py-3 rounded-xl font-bold transition cursor-pointer">Reset Form</button>
-              <button type="submit" class="theme-bg theme-bg-hover text-white text-xs px-5 py-3 rounded-xl font-bold transition theme-shadow cursor-pointer">Record Commission</button>
-            </div>
-          </form>
-        </div>
-      </section>
+              <div class="form-section">Payment</div>
+              <div class="field">
+                <label for="mDateOrdered">Date ordered</label>
+                <input type="date" id="mDateOrdered" required class="input">
+              </div>
+              <div class="field">
+                <label for="mPlan">Payment</label>
+                <select id="mPlan" class="select" onchange="setPlanView('m')"><option value="upfront">100% upfront</option><option value="split">50/50</option></select>
+              </div>
+              <div class="field upfront-only">
+                <label for="mDatePaid">Date paid <span class="opt">(empty if not paid yet)</span></label>
+                <input type="date" id="mDatePaid" class="input">
+              </div>
+              <div class="field split-only">
+                <label for="mFirstPaid">First 50% paid on <span class="opt">(empty if not yet)</span></label>
+                <input type="date" id="mFirstPaid" class="input">
+              </div>
+              <div class="field split-only">
+                <label for="mSecondPaid">Second 50% paid on <span class="opt">(empty if not yet)</span></label>
+                <input type="date" id="mSecondPaid" class="input">
+              </div>
+              <div class="field">
+                <label for="mAppPaid">Paid via</label>
+                <input type="text" id="mAppPaid" required class="input" placeholder="e.g. GCash, PayPal, Roblox">
+              </div>
+              <div class="field">
+                <label for="mStatus">Status</label>
+                <select id="mStatus" class="select">
+                  <option value="Queued">Queued</option>
+                    <option value="In progress">In progress</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Paid" selected>Paid</option>
+                </select>
+              </div>
 
-    </main>
+              <div class="form-actions">
+                <button type="reset" class="btn btn-ghost">Reset</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i>Record commission</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
   </div>
 
-  <div id="receiptModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-sm shadow-2xl flex flex-col relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-1.5 theme-gradient-bar"></div>
-      
-      <div class="p-6">
-        <div class="flex justify-between items-start mt-2">
-          <div>
-            <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase">Receipt Docket</h3>
-            <p id="recId" class="text-[10px] theme-text font-mono mt-0.5">#CELEST-0000</p>
-          </div>
-          <button onclick="closeReceipt()" class="text-slate-400 hover:text-white transition">
-            <i class="fa-solid fa-circle-xmark text-lg"></i>
-          </button>
+  <!-- ============ Receipt modal ============ -->
+  <div id="receiptModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeReceipt()">
+    <div class="receipt">
+      <div class="receipt-bar"></div>
+      <div class="receipt-head">
+        <div>
+          <div class="receipt-title">Commission receipt</div>
+          <div id="recId" class="receipt-id">#CELEST-0000</div>
         </div>
-
-        <hr class="border-dashed border-white/10 my-4">
-
-        <div class="flex flex-col gap-2.5 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-400">Client Handle</span>
-            <span id="recClient" class="font-bold text-white">dovey</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Client Email</span>
-            <span id="recEmail" class="font-semibold text-slate-300">dovey@example.com</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Date Logged</span>
-            <span id="recDate" class="font-semibold text-slate-200">April 21 2026</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Platform Ordered</span>
-            <span id="recSource" class="font-semibold text-slate-200">TikTok</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">Payment Channel</span>
-            <span id="recPayment" class="font-semibold text-slate-200">Roblox</span>
-          </div>
+        <button onclick="closeReceipt()" class="icon-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="receipt-body">
+        <div class="receipt-total">
+          <div class="eyebrow" id="recTotalLabel">Total paid</div>
+          <div id="recTotal" class="big">0</div>
+          <div id="recItem" class="receipt-item"></div>
         </div>
-
-        <hr class="border-dashed border-white/10 my-4">
-
-        <div class="bg-slate-950/60 p-4 rounded-xl border border-white/5 flex flex-col gap-1.5">
-          <p id="recItem" class="text-xs font-bold text-white">Yume - 2R Bust</p>
-          <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-            <span>Base price</span>
-            <span id="recBasePrice" class="font-mono">179 rbx</span>
-          </div>
-          <div class="flex justify-between text-[11px] text-slate-400">
-            <span>Client tip</span>
-            <span id="recTip" class="font-mono">36 rbx</span>
-          </div>
-          <div class="border-t border-dashed border-white/10 pt-2 mt-2 flex justify-between text-xs font-bold">
-            <span class="text-slate-200">Total Settlement</span>
-            <span id="recTotal" class="text-emerald-400 font-mono">215 rbx</span>
-          </div>
+        <div class="receipt-rows">
+          <div class="r"><span>Base price</span><span id="recBasePrice" class="mono"></span></div>
+          <div class="r"><span>Tip</span><span id="recTip" class="mono"></span></div>
+          <div class="r"><span>Status</span><span id="recStatus"></span></div>
+          <div class="r"><span>Payment</span><span id="recPlan"></span></div>
+          <div class="r hidden" id="recFirstRow"><span>1st 50%</span><span id="recFirst" class="mono"></span></div>
+          <div class="r hidden" id="recSecondRow"><span>2nd 50%</span><span id="recSecond" class="mono"></span></div>
+          <div class="r"><span>Client</span><span id="recClient"></span></div>
+          <div class="r"><span>Email</span><span id="recClientEmail"></span></div>
+          <div class="r"><span>Date</span><span id="recDate"></span></div>
+          <div class="r"><span>Ordered on</span><span id="recSource"></span></div>
+          <div class="r"><span>Paid via</span><span id="recPayment"></span></div>
         </div>
-
-        <div id="vgenAttachmentBadge" class="mt-4 p-3 bg-pink-500/10 border border-pink-500/20 rounded-xl flex items-center justify-between text-xs hidden">
-          <div class="flex items-center gap-2 text-pink-300">
-            <i class="fa-solid fa-file-pdf"></i>
-            <span class="text-[10px] font-bold">VGEN_Invoice.pdf</span>
-          </div>
-          <span class="text-[10px] text-pink-400 font-bold uppercase tracking-wider">Attached</span>
+        <div id="vgenAttachmentBadge" class="vgen-badge hidden">
+          <span><i class="fa-solid fa-file-invoice"></i>&nbsp; Processed through VGen</span>
+          <i class="fa-solid fa-circle-check"></i>
         </div>
-
-        <div class="mt-6 flex gap-2">
-          <button onclick="downloadReceiptAsTxt()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-black uppercase tracking-wider py-2.5 rounded-lg border border-white/10 transition">
-            <i class="fa-solid fa-download mr-1"></i> Save TXT
-          </button>
-          <button onclick="closeReceipt()" class="flex-1 theme-bg theme-bg-hover text-white text-[10px] font-black uppercase tracking-wider py-2.5 rounded-lg transition">
-            Dismiss
-          </button>
+        <div class="receipt-actions">
+          <button onclick="downloadReceiptAsTxt()" class="btn btn-ghost"><i class="fa-solid fa-download"></i>Save</button>
+          <button onclick="sendReceiptViaEmail()" class="btn btn-ghost"><i class="fa-solid fa-envelope"></i>Email</button>
+          <button onclick="closeReceipt()" class="btn btn-primary">Done</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 border theme-border-glow text-emerald-400 text-xs font-bold px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50">
-    <i class="fa-solid fa-circle-check text-sm theme-text"></i> <span id="toastMsg" class="text-slate-200">Changes auto-saved successfully!</span>
+  <!-- ============ Backups modal ============ -->
+  <div id="backupsModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeBackups()">
+    <div class="receipt backups">
+      <div class="receipt-bar"></div>
+      <div class="receipt-head">
+        <div>
+          <div class="receipt-title">Automatic backups</div>
+          <div class="card-hint" style="margin-top:4px">A copy is saved each day you use the app, and right before any import, clear or restore. The last 10 of each are kept.</div>
+        </div>
+        <button onclick="closeBackups()" class="icon-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="receipt-body">
+        <div id="backupList" class="backup-list"></div>
+        <div class="receipt-actions" style="grid-template-columns: 1fr 1fr">
+          <button onclick="window.api.openBackupsFolder()" class="btn btn-ghost"><i class="fa-solid fa-folder-open"></i>Open folder</button>
+          <button onclick="closeBackups()" class="btn btn-primary">Done</button>
+        </div>
+      </div>
+    </div>
   </div>
-<!-- Add this line right before your renderer.js script tag -->
-<!-- 1. Temporarily hide Electron's Node environment -->
-<script>
-  if (typeof module === 'object') {
-    window.electronModule = module;
-    module = undefined;
-  }
-</script>
 
-<!-- 2. This is your original script line sitting safely in the middle -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+  <div id="toast"><span class="toast-icon"><i class="fa-solid fa-check"></i></span><span id="toastMsg"></span><button id="toastAction" class="toast-action hidden"></button></div>
 
-<!-- 3. Restore Electron's Node environment immediately after -->
-<script>
-  if (window.electronModule) {
-    module = window.electronModule;
-  }
-</script>
-
-<script src="renderer.js"></script>
+  <script src="./vendor/chart.umd.js"></script>
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="renderer.js"></script>
 </body>
 </html>
